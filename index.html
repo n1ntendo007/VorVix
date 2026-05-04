@@ -1,0 +1,1049 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="VorVix — стильный тренажёр тестов по химии, биологии и таблице Менделеева для ОГЭ и ЕГЭ с системой оценок, XP и прогрессом." />
+  <title>VorVix — тесты, таблица Менделеева и подготовка к ОГЭ/ЕГЭ</title>
+  <style>
+    :root {
+      --bg: #080a16;
+      --bg2: #11142a;
+      --card: rgba(255,255,255,.08);
+      --card-strong: rgba(255,255,255,.13);
+      --stroke: rgba(255,255,255,.16);
+      --text: #f4f7ff;
+      --muted: #aeb8d8;
+      --soft: #d9e2ff;
+      --accent: #8a5cff;
+      --accent2: #00e5ff;
+      --accent3: #9dff8f;
+      --danger: #ff5c9a;
+      --warn: #ffd166;
+      --good: #5dffb3;
+      --shadow: 0 22px 70px rgba(0,0,0,.35);
+      --radius: 24px;
+      --radius2: 18px;
+      --font: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: var(--font);
+      color: var(--text);
+      background:
+        radial-gradient(circle at 15% 5%, rgba(138,92,255,.38), transparent 30%),
+        radial-gradient(circle at 85% 10%, rgba(0,229,255,.26), transparent 28%),
+        radial-gradient(circle at 50% 70%, rgba(157,255,143,.12), transparent 28%),
+        linear-gradient(135deg, var(--bg), var(--bg2) 52%, #080d1d);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background-image:
+        linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px);
+      background-size: 46px 46px;
+      mask-image: linear-gradient(to bottom, #000, transparent 82%);
+      z-index: -1;
+    }
+    a { color: inherit; text-decoration: none; }
+    button, input, select { font: inherit; }
+    .wrap { width: min(1180px, calc(100% - 32px)); margin: 0 auto; }
+    .nav {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      backdrop-filter: blur(18px);
+      background: rgba(8,10,22,.72);
+      border-bottom: 1px solid var(--stroke);
+    }
+    .nav-inner {
+      height: 72px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; font-weight: 900; letter-spacing: -.05em; font-size: 27px; }
+    .logo {
+      width: 42px;
+      height: 42px;
+      display:grid;
+      place-items:center;
+      border-radius: 15px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      box-shadow: 0 0 32px rgba(0,229,255,.28);
+    }
+    .nav-links { display:flex; gap: 10px; flex-wrap: wrap; justify-content: flex-end; }
+    .nav-links a {
+      color: var(--muted);
+      padding: 10px 12px;
+      border: 1px solid transparent;
+      border-radius: 999px;
+      transition: .2s ease;
+      font-size: 14px;
+    }
+    .nav-links a:hover { color: var(--text); border-color: var(--stroke); background: rgba(255,255,255,.06); }
+    .hero { padding: 64px 0 36px; position: relative; }
+    .hero-grid { display:grid; grid-template-columns: 1.12fr .88fr; gap: 26px; align-items: center; }
+    .eyebrow {
+      display:inline-flex;
+      align-items:center;
+      gap: 8px;
+      padding: 9px 12px;
+      border: 1px solid var(--stroke);
+      border-radius: 999px;
+      color: var(--soft);
+      background: rgba(255,255,255,.07);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.08);
+      font-size: 14px;
+    }
+    .pulse { width: 9px; height: 9px; border-radius: 50%; background: var(--good); box-shadow: 0 0 18px var(--good); }
+    h1 {
+      margin: 18px 0 14px;
+      font-size: clamp(44px, 7vw, 92px);
+      line-height: .88;
+      letter-spacing: -.08em;
+    }
+    .grad { background: linear-gradient(90deg, #fff, #b9d8ff 38%, #a88dff 72%, #7dffff); -webkit-background-clip: text; color: transparent; }
+    .lead { color: var(--muted); font-size: clamp(17px, 2vw, 21px); line-height: 1.65; max-width: 720px; }
+    .actions { display:flex; gap: 12px; flex-wrap: wrap; margin-top: 26px; }
+    .btn {
+      cursor:pointer;
+      border: 0;
+      border-radius: 999px;
+      padding: 14px 18px;
+      color: var(--text);
+      background: rgba(255,255,255,.08);
+      border: 1px solid var(--stroke);
+      transition: transform .18s ease, box-shadow .18s ease, background .18s ease;
+      display:inline-flex;
+      align-items:center;
+      gap: 9px;
+      font-weight: 800;
+    }
+    .btn:hover { transform: translateY(-2px); background: rgba(255,255,255,.12); }
+    .btn.primary {
+      background: linear-gradient(135deg, var(--accent), #5f7cff 55%, var(--accent2));
+      box-shadow: 0 18px 44px rgba(87, 103, 255, .3);
+      border-color: rgba(255,255,255,.28);
+    }
+    .btn.good { background: linear-gradient(135deg, #19c37d, #00e5ff); color: #06131d; }
+    .btn.small { padding: 10px 13px; font-size: 14px; }
+    .btn:disabled { opacity:.55; cursor:not-allowed; transform:none; }
+    .panel {
+      border: 1px solid var(--stroke);
+      border-radius: var(--radius);
+      background: linear-gradient(180deg, rgba(255,255,255,.12), rgba(255,255,255,.06));
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(20px);
+    }
+    .hero-card { padding: 22px; position: relative; overflow:hidden; }
+    .hero-card::after { content:""; position:absolute; inset:auto -80px -120px auto; width:220px; height:220px; border-radius:50%; background: rgba(0,229,255,.18); filter: blur(4px); }
+    .rank { display:flex; align-items:center; justify-content:space-between; gap:18px; margin-bottom:18px; }
+    .avatar {
+      width: 76px; height: 76px; border-radius: 26px; display:grid; place-items:center;
+      background: linear-gradient(135deg, rgba(138,92,255,.9), rgba(0,229,255,.9));
+      font-size: 34px; box-shadow: 0 0 38px rgba(138,92,255,.28);
+    }
+    .rank h3 { margin:0 0 5px; font-size: 22px; }
+    .rank p { margin:0; color:var(--muted); }
+    .bar { height: 12px; border-radius:999px; background: rgba(255,255,255,.1); overflow:hidden; border:1px solid rgba(255,255,255,.1); }
+    .bar > span { display:block; height:100%; width:0%; background: linear-gradient(90deg, var(--accent2), var(--accent3)); border-radius:999px; transition: width .55s ease; }
+    .mini-grid { display:grid; grid-template-columns: repeat(3,1fr); gap: 10px; margin-top: 16px; }
+    .mini { padding:14px; border-radius:18px; background: rgba(255,255,255,.07); border:1px solid rgba(255,255,255,.11); }
+    .mini b { display:block; font-size:22px; }
+    .mini span { color:var(--muted); font-size:13px; }
+    section { padding: 46px 0; }
+    .section-head { display:flex; align-items:end; justify-content:space-between; gap:18px; margin-bottom:18px; }
+    .section-head h2 { margin:0; font-size: clamp(28px, 4vw, 48px); letter-spacing:-.05em; }
+    .section-head p { margin: 8px 0 0; color: var(--muted); max-width: 720px; line-height:1.6; }
+    .features { display:grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+    .feature { padding: 20px; }
+    .feature .icon { font-size: 26px; width:48px; height:48px; display:grid; place-items:center; border-radius:17px; background:rgba(255,255,255,.09); border:1px solid var(--stroke); margin-bottom:14px; }
+    .feature h3 { margin:0 0 8px; }
+    .feature p { margin:0; color:var(--muted); line-height:1.55; }
+    .toolbar {
+      padding: 14px;
+      display:grid;
+      grid-template-columns: 1fr 160px 160px 170px;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+    .field { position: relative; }
+    .field input, .field select {
+      width:100%;
+      color:var(--text);
+      background: rgba(0,0,0,.22);
+      border:1px solid var(--stroke);
+      border-radius: 16px;
+      padding: 13px 14px;
+      outline: none;
+    }
+    .field select option { color:#111; }
+    .tests-grid { display:grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .test-card { padding: 20px; display:flex; flex-direction:column; gap:14px; min-height: 280px; position:relative; overflow:hidden; }
+    .test-card::before { content:""; position:absolute; inset:0; background: radial-gradient(circle at 90% 0%, rgba(0,229,255,.18), transparent 38%); pointer-events:none; }
+    .test-top { display:flex; justify-content:space-between; gap:12px; align-items:flex-start; position:relative; }
+    .chip-row { display:flex; gap:8px; flex-wrap:wrap; }
+    .chip {
+      padding: 7px 9px;
+      border-radius: 999px;
+      background: rgba(255,255,255,.08);
+      border:1px solid rgba(255,255,255,.12);
+      color: var(--soft);
+      font-size: 12px;
+      font-weight: 800;
+    }
+    .chip.chemistry { background: rgba(138,92,255,.18); }
+    .chip.biology { background: rgba(93,255,179,.13); }
+    .chip.mixed { background: rgba(255,209,102,.14); }
+    .test-card h3 { margin: 2px 0 4px; font-size: 21px; line-height:1.15; position:relative; }
+    .test-card p { margin:0; color:var(--muted); line-height:1.55; position:relative; }
+    .test-meta { display:flex; gap:10px; flex-wrap:wrap; color:var(--muted); font-size:14px; position:relative; }
+    .tag-list { display:flex; gap:7px; flex-wrap:wrap; margin-top:auto; position:relative; }
+    .tag { color:#dce7ff; font-size:12px; padding:6px 8px; border-radius:999px; background: rgba(255,255,255,.06); }
+    .card-actions { display:flex; gap:9px; flex-wrap:wrap; position:relative; }
+    .progress-note { font-size:13px; color:var(--muted); }
+    .quiz-shell { display:none; }
+    .quiz-shell.active { display:block; }
+    .quiz-layout { display:grid; grid-template-columns: 320px 1fr; gap: 18px; align-items:start; }
+    .side { padding:18px; position: sticky; top: 90px; }
+    .side h3 { margin: 0 0 10px; }
+    .side .meta-line { color:var(--muted); display:flex; justify-content:space-between; gap:10px; padding:8px 0; border-bottom:1px solid rgba(255,255,255,.08); }
+    .question-panel { padding: 22px; }
+    .q-head { display:flex; justify-content:space-between; align-items:flex-start; gap:12px; margin-bottom:16px; }
+    .q-head h2 { margin:0; font-size: clamp(23px, 3vw, 34px); letter-spacing:-.04em; }
+    .q-count { white-space:nowrap; color:var(--muted); padding:8px 10px; border-radius:999px; border:1px solid var(--stroke); }
+    .question-text { font-size:22px; line-height:1.45; margin: 18px 0; }
+    .options { display:grid; gap:10px; }
+    .option {
+      width:100%; text-align:left; cursor:pointer;
+      color:var(--text);
+      background: rgba(255,255,255,.07);
+      border:1px solid var(--stroke);
+      border-radius: 18px;
+      padding: 16px;
+      display:flex; gap:12px; align-items:flex-start;
+      transition:.18s ease;
+    }
+    .option:hover { transform: translateY(-1px); background: rgba(255,255,255,.11); }
+    .option.selected { border-color: rgba(0,229,255,.9); box-shadow: 0 0 0 3px rgba(0,229,255,.12); }
+    .option.correct { border-color: rgba(93,255,179,.9); background: rgba(93,255,179,.12); }
+    .option.wrong { border-color: rgba(255,92,154,.9); background: rgba(255,92,154,.10); }
+    .letter { flex:0 0 auto; width:28px; height:28px; border-radius:10px; display:grid; place-items:center; background:rgba(255,255,255,.1); font-weight:900; }
+    .explanation { margin-top:14px; padding:14px; border-radius:18px; border:1px solid var(--stroke); background: rgba(255,255,255,.07); color:var(--soft); display:none; line-height:1.55; }
+    .explanation.show { display:block; }
+    .quiz-controls { display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap; margin-top:18px; }
+    .dots { display:flex; gap:6px; flex-wrap:wrap; margin-top: 14px; }
+    .dot { width:13px; height:13px; border-radius:50%; background: rgba(255,255,255,.17); border:1px solid rgba(255,255,255,.16); }
+    .dot.done { background: var(--accent2); }
+    .dot.good { background: var(--good); }
+    .dot.bad { background: var(--danger); }
+    .results { display:none; padding:22px; }
+    .results.active { display:block; }
+    .result-hero { display:grid; grid-template-columns: 220px 1fr; gap: 22px; align-items:center; }
+    .score-circle {
+      width: 210px; height:210px; border-radius:50%; display:grid; place-items:center; position:relative; margin:auto;
+      background: conic-gradient(var(--accent2) 0deg, rgba(255,255,255,.12) 0deg);
+      box-shadow: inset 0 0 0 14px rgba(8,10,22,.9), 0 24px 60px rgba(0,0,0,.32);
+    }
+    .score-circle::after { content:""; position:absolute; inset:18px; border-radius:50%; background: rgba(8,10,22,.82); border:1px solid var(--stroke); }
+    .score-circle span { position:relative; z-index:1; font-weight: 950; font-size:48px; letter-spacing:-.06em; }
+    .result-title { font-size: clamp(28px, 4vw, 52px); margin:0 0 8px; letter-spacing:-.06em; }
+    .result-text { color:var(--muted); line-height:1.65; margin:0 0 14px; }
+    .review { margin-top:18px; display:grid; gap:10px; }
+    .review-item { padding:14px; border-radius:18px; background: rgba(255,255,255,.06); border:1px solid var(--stroke); }
+    .review-item b { display:block; margin-bottom:7px; }
+    .review-item p { margin: 6px 0 0; color:var(--muted); line-height:1.5; }
+    .leaderboard { display:grid; grid-template-columns: .8fr 1.2fr; gap: 16px; }
+    .stat-panel { padding: 20px; }
+    .big-stat { font-size: 46px; font-weight: 950; letter-spacing:-.06em; margin:0; }
+    .muted { color:var(--muted); }
+    .achievements { display:grid; gap:10px; }
+    .achievement { display:flex; gap:12px; align-items:center; padding:13px; border-radius:18px; background: rgba(255,255,255,.06); border:1px solid var(--stroke); }
+    .achievement.locked { opacity:.45; }
+    .badge { width:42px; height:42px; border-radius:15px; display:grid; place-items:center; background: rgba(255,255,255,.1); font-size:22px; }
+    .learn-grid { display:grid; grid-template-columns: repeat(3,1fr); gap:14px; }
+    .learn { padding:20px; }
+    .learn h3 { margin:0 0 8px; }
+    .learn ul { margin:10px 0 0; padding-left: 18px; color:var(--muted); line-height:1.7; }
+    .notice { padding: 16px 18px; border-radius:22px; border:1px solid var(--stroke); background: rgba(255,255,255,.07); color:var(--muted); line-height:1.6; }
+    footer { padding: 34px 0 42px; color: var(--muted); border-top:1px solid var(--stroke); margin-top: 40px; }
+    .footer-inner { display:flex; justify-content:space-between; gap:16px; flex-wrap:wrap; align-items:center; }
+    .hidden { display:none !important; }
+    .confetti { position:fixed; inset:0; pointer-events:none; overflow:hidden; z-index:50; }
+    .piece { position:absolute; width:10px; height:14px; border-radius:3px; background:var(--accent2); animation: fall 1100ms ease-in forwards; }
+    @keyframes fall { to { transform: translateY(105vh) rotate(540deg); opacity:0; } }
+    @media (max-width: 980px) {
+      .hero-grid, .quiz-layout, .leaderboard, .result-hero { grid-template-columns: 1fr; }
+      .features, .tests-grid, .learn-grid { grid-template-columns: repeat(2,1fr); }
+      .toolbar { grid-template-columns: 1fr 1fr; }
+      .side { position: static; }
+    }
+    @media (max-width: 660px) {
+      .nav-inner { height:auto; padding: 12px 0; align-items:flex-start; }
+      .nav-links { display:none; }
+      .features, .tests-grid, .learn-grid, .toolbar { grid-template-columns: 1fr; }
+      .hero { padding-top: 38px; }
+      .mini-grid { grid-template-columns:1fr; }
+      .footer-inner { display:block; }
+      .question-text { font-size: 19px; }
+    }
+
+    button, .btn, .option, [data-start], [data-preview], .element-choice, .mode-btn {
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+      user-select: none;
+    }
+    button { position: relative; z-index: 2; }
+    .test-card, .panel, .question-panel, .results { isolation: isolate; }
+    .ptable-layout { display:grid; grid-template-columns: .95fr 1.05fr; gap:16px; align-items:stretch; }
+    .ptable-card { padding: 20px; overflow:hidden; position:relative; }
+    .ptable-card::before { content:""; position:absolute; inset:-80px -80px auto auto; width:190px; height:190px; border-radius:50%; background:rgba(0,229,255,.15); filter: blur(2px); pointer-events:none; }
+    .ptable-stats { display:grid; grid-template-columns: repeat(4,1fr); gap:10px; margin: 16px 0; }
+    .ptable-stat { padding:14px; border:1px solid rgba(255,255,255,.12); background:rgba(255,255,255,.06); border-radius:18px; }
+    .ptable-stat b { display:block; font-size:24px; letter-spacing:-.04em; }
+    .ptable-stat span { color:var(--muted); font-size:12px; }
+    .mode-row { display:flex; gap:8px; flex-wrap:wrap; margin: 12px 0 6px; }
+    .mode-btn { cursor:pointer; border:1px solid var(--stroke); color:var(--text); background:rgba(255,255,255,.07); border-radius:999px; padding:10px 12px; font-weight:800; }
+    .mode-btn.active { background:linear-gradient(135deg,var(--accent),var(--accent2)); color:white; border-color:rgba(255,255,255,.28); box-shadow:0 12px 28px rgba(0,229,255,.16); }
+    .element-options { display:grid; grid-template-columns: repeat(3, minmax(76px, 1fr)); gap:12px; margin: 4px 0 20px; }
+    .element-choice {
+      cursor:pointer; min-height:92px; border-radius:22px; border:1px solid var(--stroke); color:var(--text);
+      background:linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,.06));
+      display:grid; place-items:center; font-size:clamp(26px,5vw,44px); font-weight:950; letter-spacing:-.06em;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.09);
+      transition: transform .15s ease, border-color .15s ease, background .15s ease, box-shadow .15s ease;
+    }
+    .element-choice:active { transform: scale(.98); }
+    .element-choice:hover { transform: translateY(-2px); background:rgba(255,255,255,.12); }
+    .element-choice.correct { border-color:rgba(93,255,179,.95); background:rgba(93,255,179,.16); box-shadow:0 0 0 4px rgba(93,255,179,.11); }
+    .element-choice.wrong { border-color:rgba(255,92,154,.95); background:rgba(255,92,154,.13); box-shadow:0 0 0 4px rgba(255,92,154,.10); }
+    .element-choice.locked { cursor:default; }
+    .ptable-prompt { text-align:center; padding: 22px 14px 18px; border-radius:24px; border:1px solid var(--stroke); background:rgba(0,0,0,.20); }
+    .ptable-prompt .label { color:var(--muted); font-size:14px; margin-bottom:8px; }
+    .ptable-prompt .word { font-size:clamp(36px,8vw,68px); font-weight:950; letter-spacing:-.07em; line-height:1; }
+    .ptable-prompt .hint { color:var(--muted); margin-top:10px; line-height:1.45; }
+    .ptable-feedback { min-height: 66px; margin-top: 14px; padding: 14px; border:1px solid var(--stroke); border-radius:18px; background:rgba(255,255,255,.06); color:var(--soft); line-height:1.5; }
+    .ptable-feedback.good { border-color:rgba(93,255,179,.7); background:rgba(93,255,179,.10); }
+    .ptable-feedback.bad { border-color:rgba(255,92,154,.7); background:rgba(255,92,154,.10); }
+    .ptable-controls { display:flex; gap:10px; flex-wrap:wrap; margin-top: 14px; }
+    .memorial { padding: 24px; border-radius: 26px; border:1px solid var(--stroke); background:linear-gradient(180deg,rgba(255,255,255,.10),rgba(255,255,255,.06)); box-shadow:var(--shadow); }
+    .memorial h3 { margin:0 0 10px; font-size:clamp(24px,4vw,36px); letter-spacing:-.05em; }
+    .memorial-poem { margin: 12px 0 0; color:var(--soft); font-size:clamp(18px,2vw,23px); line-height:1.7; white-space:pre-line; }
+    .memorial-note { color:var(--muted); line-height:1.6; margin:0; }
+    @media (max-width: 980px) { .ptable-layout { grid-template-columns: 1fr; } }
+    @media (max-width: 660px) {
+      .wrap { width:min(100% - 20px, 1180px); }
+      .btn { min-height:48px; justify-content:center; }
+      .actions, .card-actions, .quiz-controls, .ptable-controls { gap:8px; }
+      .ptable-stats { grid-template-columns: repeat(2,1fr); }
+      .element-options { gap:10px; }
+      .element-choice { min-height:82px; border-radius:20px; }
+      .ptable-card { padding:16px; }
+      .ptable-prompt { padding:18px 10px; }
+    }
+
+  </style>
+</head>
+<body>
+  <header class="nav">
+    <div class="wrap nav-inner">
+      <a class="brand" href="#top" aria-label="VorVix главная"><span class="logo">V</span><span>VorVix</span></a>
+      <nav class="nav-links" aria-label="Основная навигация">
+        <a href="#tests">Тесты</a>
+        <a href="#periodic">Менделеев</a>
+        <a href="#progress">Прогресс</a>
+        <a href="#learn">Памятки</a>
+        <a href="#about">О сайте</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="wrap hero-grid">
+        <div>
+          <span class="eyebrow"><span class="pulse"></span> 104 задания • химия и биология • тренажёр Менделеева</span>
+          <h1><span class="grad">VorVix</span><br>тренируй мозг, а не стресс</h1>
+          <p class="lead">Большой авторский тренажёр с тестами, объяснениями, XP, оценкой по пятибалльной шкале, сохранением прогресса и отдельным режимом по таблице Менделеева. Сделан как современный учебный портал для тех, кто хочет готовиться быстро, красиво и без скучной атмосферы.</p>
+          <div class="actions">
+            <a class="btn primary" href="#tests">🚀 Начать тест</a>
+            <button class="btn" id="randomTestBtn">🎲 Случайный тест</button>
+            <a class="btn" href="#periodic">🧩 Таблица Менделеева</a>
+            <button class="btn" id="resetProgressBtn" title="Очистить сохранённые результаты">♻️ Сбросить прогресс</button>
+          </div>
+        </div>
+        <aside class="panel hero-card" aria-label="Профиль прогресса">
+          <div class="rank">
+            <div style="display:flex;gap:14px;align-items:center;">
+              <div class="avatar">🧬</div>
+              <div>
+                <h3 id="rankName">Новичок VorVix</h3>
+                <p id="rankHint">Пройди первый тест и открой рейтинг.</p>
+              </div>
+            </div>
+            <span class="chip">LIVE</span>
+          </div>
+          <div class="bar" aria-label="Прогресс опыта"><span id="xpBar"></span></div>
+          <div class="mini-grid">
+            <div class="mini"><b id="totalXp">0</b><span>XP</span></div>
+            <div class="mini"><b id="bestScore">0%</b><span>лучший результат</span></div>
+            <div class="mini"><b id="doneCount">0</b><span>тестов пройдено</span></div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section id="tests">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <h2>Каталог тестов</h2>
+            <p>Выбирай предмет, экзамен и уровень. В каждом тесте есть таймер-рекомендация, баллы, объяснения и сохранение лучшего результата.</p>
+          </div>
+          <span class="chip" id="catalogCount"></span>
+        </div>
+        <div class="panel toolbar" role="search">
+          <div class="field"><input id="searchInput" type="search" placeholder="Поиск: органика, генетика, pH, клетка..." aria-label="Поиск по тестам"></div>
+          <div class="field"><select id="subjectFilter" aria-label="Фильтр предмета"><option value="all">Все предметы</option><option value="chemistry">Химия</option><option value="biology">Биология</option><option value="mixed">Микс</option></select></div>
+          <div class="field"><select id="examFilter" aria-label="Фильтр экзамена"><option value="all">ОГЭ и ЕГЭ</option><option value="ОГЭ">ОГЭ</option><option value="ЕГЭ">ЕГЭ</option><option value="ОГЭ/ЕГЭ">ОГЭ/ЕГЭ</option></select></div>
+          <div class="field"><select id="levelFilter" aria-label="Фильтр уровня"><option value="all">Любой уровень</option><option value="base">База</option><option value="medium">Средний</option><option value="advanced">Сложный</option></select></div>
+        </div>
+        <div class="tests-grid" id="testsGrid"></div>
+      </div>
+    </section>
+
+
+    <section id="periodic">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <h2>Тренажёр таблицы Менделеева</h2>
+            <p>Режим для быстрого запоминания символов элементов: сверху появляются три карточки, а ниже — название элемента. Выбирай правильный символ, набирай серию и получай XP за сочность.</p>
+          </div>
+          <span class="chip" id="periodicCount">45 элементов в тренировке</span>
+        </div>
+        <div class="ptable-layout">
+          <article class="panel ptable-card">
+            <span class="eyebrow"><span class="pulse"></span> мини-задачи как в приложении</span>
+            <div class="mode-row" aria-label="Режимы тренажёра">
+              <button class="mode-btn active" data-mode="name-symbol">Название → символ</button>
+              <button class="mode-btn" data-mode="symbol-name">Символ → название</button>
+            </div>
+            <div class="ptable-stats">
+              <div class="ptable-stat"><b id="elCorrect">0</b><span>верно</span></div>
+              <div class="ptable-stat"><b id="elTotal">0</b><span>решено</span></div>
+              <div class="ptable-stat"><b id="elAccuracy">0%</b><span>точность</span></div>
+              <div class="ptable-stat"><b id="elStreak">0</b><span>серия</span></div>
+            </div>
+            <p class="muted" style="line-height:1.6;margin:0;">За правильные ответы начисляется XP. Ошибся — сайт сразу покажет верный вариант и короткую подсказку по элементу.</p>
+          </article>
+          <article class="panel ptable-card" aria-live="polite">
+            <div class="element-options" id="elementOptions"></div>
+            <div class="ptable-prompt">
+              <div class="label" id="elementTaskLabel">Выбери химический символ</div>
+              <div class="word" id="elementPrompt">Кремний</div>
+              <div class="hint" id="elementHint">Три варианта сверху. Нажми на правильный.</div>
+            </div>
+            <div class="ptable-feedback" id="elementFeedback">Готов? Нажми на один из трёх квадратов выше.</div>
+            <div class="ptable-controls">
+              <button class="btn primary" id="nextElementBtn">Следующий элемент</button>
+              <button class="btn" id="elementSeriesBtn">⚡ Серия из 10</button>
+              <button class="btn" id="resetElementStatsBtn">Сбросить статистику</button>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="quizArea" class="quiz-shell">
+      <div class="wrap quiz-layout">
+        <aside class="panel side">
+          <h3 id="sideTitle">Тест</h3>
+          <div class="meta-line"><span>Предмет</span><b id="sideSubject"></b></div>
+          <div class="meta-line"><span>Экзамен</span><b id="sideExam"></b></div>
+          <div class="meta-line"><span>Время</span><b id="sideTime"></b></div>
+          <div class="meta-line"><span>Баллы</span><b id="sidePoints"></b></div>
+          <div class="dots" id="dots"></div>
+          <p class="muted" style="line-height:1.55;margin:16px 0 0;">Совет: сначала отвечай сам, потом читай объяснение. Так мозг лучше запоминает ошибки.</p>
+        </aside>
+        <div>
+          <div class="panel question-panel" id="questionPanel">
+            <div class="q-head">
+              <h2 id="quizTitle">Название теста</h2>
+              <span class="q-count" id="qCounter">1 / 8</span>
+            </div>
+            <div class="bar"><span id="questionProgress"></span></div>
+            <div class="question-text" id="questionText"></div>
+            <div class="options" id="options"></div>
+            <div class="explanation" id="explanation"></div>
+            <div class="quiz-controls">
+              <button class="btn" id="backToCatalogBtn">← В каталог</button>
+              <div style="display:flex;gap:10px;flex-wrap:wrap;">
+                <button class="btn" id="prevBtn">Назад</button>
+                <button class="btn primary" id="nextBtn">Дальше</button>
+              </div>
+            </div>
+          </div>
+          <div class="panel results" id="resultsPanel">
+            <div class="result-hero">
+              <div class="score-circle" id="scoreCircle"><span id="scorePercent">0%</span></div>
+              <div>
+                <h2 class="result-title" id="resultTitle">Результат</h2>
+                <p class="result-text" id="resultText"></p>
+                <div class="chip-row" id="resultChips"></div>
+                <div class="actions">
+                  <button class="btn primary" id="retryBtn">🔁 Пройти заново</button>
+                  <button class="btn" id="catalogBtn2">📚 К тестам</button>
+                  <button class="btn good" id="copyResultBtn">📋 Скопировать результат</button>
+                </div>
+              </div>
+            </div>
+            <div class="review" id="review"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="progress">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <h2>Прогресс и достижения</h2>
+            <p>Система оценок копирует официальные шкалы ОГЭ/ЕГЭ. Это внутренняя геймификация VorVix: она показывает, насколько уверенно ты проходишь именно эти тренировки.</p>
+          </div>
+        </div>
+        <div class="leaderboard">
+          <article class="panel stat-panel">
+            <p class="muted">Текущий ранг</p>
+            <p class="big-stat" id="progressRank">Новичок</p>
+            <p class="muted" id="progressSummary">Пока нет завершённых тестов.</p>
+            <div class="bar" style="margin-top:18px;"><span id="progressBar2"></span></div>
+          </article>
+          <article class="panel stat-panel">
+            <h3 style="margin-top:0;">Достижения</h3>
+            <div class="achievements" id="achievements"></div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="learn">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <h2>Мини-памятки перед тестом</h2>
+            <p>Быстрые ориентиры, которые помогут не теряться в заданиях. Подробную теорию лучше повторять по учебнику и официальным материалам.</p>
+          </div>
+        </div>
+        <div class="learn-grid">
+          <article class="panel learn"><h3>⚗️ Химия: расчёты</h3><ul><li>n = m / M</li><li>w = m вещества / m раствора</li><li>1 моль = 6,02·10^23 частиц</li><li>Сначала уравняй реакцию, потом считай.</li></ul></article>
+          <article class="panel learn"><h3>🧪 Химия: реакции</h3><ul><li>Кислота + основание → соль + вода</li><li>Осадок, газ, вода — частые признаки реакции обмена</li><li>ОВР: окисление = отдача электронов</li><li>Катод — восстановление.</li></ul></article>
+          <article class="panel learn"><h3>🧬 Биология: клетка</h3><ul><li>Рибосомы синтезируют белок</li><li>Митохондрии дают АТФ</li><li>Хлоропласты — фотосинтез</li><li>Ядро хранит ДНК у эукариот.</li></ul></article>
+          <article class="panel learn"><h3>🫀 Биология: человек</h3><ul><li>Эритроциты переносят кислород</li><li>Альвеолы — газообмен</li><li>ЦНС — головной и спинной мозг</li><li>Инсулин связан с уровнем глюкозы.</li></ul></article>
+          <article class="panel learn"><h3>🌿 Экология</h3><ul><li>Производители создают органику</li><li>Редуценты разлагают остатки</li><li>Энергия в цепи питания уменьшается</li><li>Абиотические факторы — неживая среда.</li></ul></article>
+          <article class="panel learn"><h3>🧠 Генетика</h3><ul><li>Aa — гетерозигота</li><li>Aa × Aa даёт 1:2:1 по генотипу</li><li>ДНК: A–T, G–C</li><li>Кодон состоит из 3 нуклеотидов.</li></ul></article>
+        </div>
+      </div>
+    </section>
+
+    <section id="about">
+      <div class="wrap">
+        <div class="memorial">
+          <h3>Цитата дня</h3>
+          <p class="memorial-note">Джейсон Стетхем</p>
+          <div class="memorial-poem">Море виски и песок
+Теребонькаю сосок
+Камень палка пиво пузо
+На моем хуе медуза</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap footer-inner">
+      <div>© 2007 – 2010 ООО«тлижу». Все права защищены.</div>
+      <div>V&U Создано при поддержке расистов</div>
+    </div>
+  </footer>
+
+  <div class="confetti" id="confetti" aria-hidden="true"></div>
+
+  <script>
+    const QUIZZES = [{"id": "chem_oge_atoms", "title": "ОГЭ химия: атомы, ионы, вещества", "subject": "chemistry", "subjectName": "Химия", "exam": "ОГЭ", "level": "base", "time": 10, "tags": ["атом", "валентность", "смеси"], "description": "Разминка по строению атома, простым веществам, смесям и классам неорганических соединений.", "questions": [{"q": "Какой заряд имеет электрон?", "options": ["Положительный", "Отрицательный", "Нейтральный", "Переменный"], "answer": 1, "points": 1, "explanation": "Электрон — отрицательно заряженная элементарная частица."}, {"q": "Какое вещество является простым?", "options": ["H2O", "O2", "CO2", "NaCl"], "answer": 1, "points": 1, "explanation": "Простое вещество состоит из атомов одного химического элемента. O2 состоит только из кислорода."}, {"q": "В ядре атома находятся...", "options": ["протоны и нейтроны", "электроны и нейтроны", "только электроны", "протоны и электроны"], "answer": 0, "points": 1, "explanation": "Ядро содержит протоны и нейтроны, а электроны находятся в электронной оболочке."}, {"q": "Формула сульфата натрия — это...", "options": ["Na2SO4", "NaSO4", "Na2S", "NaHSO3"], "answer": 0, "points": 2, "explanation": "Ион Na+ и ион SO4^2- дают формулу Na2SO4."}, {"q": "К какому классу относится CaO?", "options": ["Кислота", "Основание", "Оксид", "Соль"], "answer": 2, "points": 1, "explanation": "CaO — оксид кальция, соединение элемента с кислородом."}, {"q": "Какой способ подходит для разделения смеси песка и воды?", "options": ["Фильтрование", "Дистилляция", "Магнитное разделение", "Хроматография"], "answer": 0, "points": 1, "explanation": "Нерастворимый песок задерживается фильтром, вода проходит через него."}, {"q": "Молекула азота имеет формулу...", "options": ["N", "N2", "N3", "NO2"], "answer": 1, "points": 1, "explanation": "Азот в простом веществе существует преимущественно в виде двухатомных молекул N2."}, {"q": "Что показывает порядковый номер элемента в таблице Менделеева?", "options": ["Число нейтронов", "Число протонов в ядре", "Массу атома в граммах", "Число молекул"], "answer": 1, "points": 1, "explanation": "Порядковый номер равен заряду ядра, то есть числу протонов."}]}, {"id": "chem_oge_reactions", "title": "ОГЭ химия: реакции и признаки", "subject": "chemistry", "subjectName": "Химия", "exam": "ОГЭ", "level": "base", "time": 11, "tags": ["реакции", "индикаторы", "осадки"], "description": "Тест на признаки химических реакций, индикаторы и уравнения простого уровня.", "questions": [{"q": "Какой признак указывает на реакцию между растворами AgNO3 и NaCl?", "options": ["Выделение кислорода", "Образование белого осадка", "Появление запаха аммиака", "Исчезновение раствора"], "answer": 1, "points": 2, "explanation": "Образуется малорастворимый AgCl — белый творожистый осадок."}, {"q": "Что происходит с лакмусом в кислой среде?", "options": ["Синеет", "Краснеет", "Не меняет цвет", "Становится жёлтым"], "answer": 1, "points": 1, "explanation": "Лакмус в кислой среде краснеет, в щелочной — синеет."}, {"q": "Реакция 2H2 + O2 → 2H2O относится к реакциям...", "options": ["соединения", "разложения", "замещения", "обмена"], "answer": 0, "points": 1, "explanation": "Из нескольких веществ образуется одно сложное вещество, это реакция соединения."}, {"q": "Какой газ выделяется при действии соляной кислоты на цинк?", "options": ["O2", "CO2", "H2", "N2"], "answer": 2, "points": 1, "explanation": "Металл + кислота обычно дают соль и водород: Zn + 2HCl → ZnCl2 + H2."}, {"q": "Сумма коэффициентов в уравнении CaCO3 → CaO + CO2 равна...", "options": ["2", "3", "4", "5"], "answer": 1, "points": 1, "explanation": "Коэффициенты 1, 1 и 1; их сумма равна 3."}, {"q": "Какая пара веществ реагирует с образованием воды и соли?", "options": ["NaOH и HCl", "NaCl и H2O", "O2 и N2", "Cu и NaOH"], "answer": 0, "points": 1, "explanation": "Кислота и основание вступают в реакцию нейтрализации: NaOH + HCl → NaCl + H2O."}, {"q": "Как доказать наличие углекислого газа?", "options": ["Поднести тлеющую лучинку", "Пропустить через известковую воду", "Добавить крахмал", "Охладить до 0 °C"], "answer": 1, "points": 2, "explanation": "CO2 мутнит известковую воду из-за образования CaCO3."}, {"q": "Какая реакция является реакцией разложения?", "options": ["2KClO3 → 2KCl + 3O2", "NaOH + HCl → NaCl + H2O", "Fe + S → FeS", "Zn + CuSO4 → ZnSO4 + Cu"], "answer": 0, "points": 1, "explanation": "Из одного вещества образуются несколько продуктов — это разложение."}]}, {"id": "chem_oge_calc", "title": "ОГЭ химия: расчёты без паники", "subject": "chemistry", "subjectName": "Химия", "exam": "ОГЭ", "level": "medium", "time": 14, "tags": ["массовая доля", "моль", "расчёты"], "description": "Практика базовых расчётов: молярная масса, массовая доля, количество вещества.", "questions": [{"q": "Молярная масса H2O равна...", "options": ["16 г/моль", "17 г/моль", "18 г/моль", "20 г/моль"], "answer": 2, "points": 1, "explanation": "2·1 + 16 = 18 г/моль."}, {"q": "Количество вещества 44 г CO2 равно...", "options": ["0,5 моль", "1 моль", "2 моль", "44 моль"], "answer": 1, "points": 2, "explanation": "M(CO2)=44 г/моль, значит n=m/M=44/44=1 моль."}, {"q": "Массовая доля соли в растворе, где 10 г соли растворили в 90 г воды, равна...", "options": ["10%", "11,1%", "90%", "100%"], "answer": 0, "points": 2, "explanation": "Масса раствора 100 г, доля соли 10/100 = 10%."}, {"q": "В 2 молях O2 содержится молекул...", "options": ["6,02·10^23", "1,204·10^24", "3,01·10^23", "2,00·10^23"], "answer": 1, "points": 2, "explanation": "1 моль содержит 6,02·10^23 частиц; 2 моль — 1,204·10^24."}, {"q": "Масса 0,5 моль NaCl приблизительно равна...", "options": ["29,25 г", "58,5 г", "117 г", "5,85 г"], "answer": 0, "points": 2, "explanation": "M(NaCl)=23+35,5=58,5 г/моль; m=0,5·58,5=29,25 г."}, {"q": "Какое выражение верно для массовой доли растворённого вещества?", "options": ["w = m(вещества) / m(раствора)", "w = V / m", "w = n / V", "w = M / m"], "answer": 0, "points": 1, "explanation": "Массовая доля — отношение массы растворённого вещества к массе раствора."}, {"q": "Молярная масса CaCO3 равна...", "options": ["56 г/моль", "84 г/моль", "100 г/моль", "116 г/моль"], "answer": 2, "points": 1, "explanation": "Ca=40, C=12, O3=48; всего 100 г/моль."}, {"q": "Если выход продукта 80% от теоретических 10 г, фактически получат...", "options": ["2 г", "8 г", "10 г", "12,5 г"], "answer": 1, "points": 2, "explanation": "10 г · 0,80 = 8 г."}]}, {"id": "chem_ege_organic", "title": "ЕГЭ химия: органика и цепочки", "subject": "chemistry", "subjectName": "Химия", "exam": "ЕГЭ", "level": "advanced", "time": 16, "tags": ["органика", "изомерия", "функциональные группы"], "description": "Органическая химия: классы веществ, реакции, функциональные группы и изомерия.", "questions": [{"q": "Общая формула предельных одноатомных спиртов...", "options": ["CnH2n+2", "CnH2n+1OH", "CnH2nO2", "CnH2n-2"], "answer": 1, "points": 1, "explanation": "Алканолы можно записать как R–OH, для предельных одноатомных спиртов — CnH2n+1OH."}, {"q": "Качественная реакция на альдегидную группу — это...", "options": ["обесцвечивание бромной воды", "реакция серебряного зеркала", "образование фиолетового комплекса с Cu(OH)2", "горение"], "answer": 1, "points": 2, "explanation": "Альдегиды восстанавливают аммиачный раствор оксида серебра до металлического серебра."}, {"q": "Этанол можно получить гидратацией...", "options": ["этана", "этена", "ацетилена", "бензола"], "answer": 1, "points": 1, "explanation": "Присоединение воды к этену даёт этанол."}, {"q": "Какой продукт образуется при окислении этанола мягким окислителем?", "options": ["Этаналь", "Метан", "Этен", "Глицерин"], "answer": 0, "points": 2, "explanation": "Первичные спирты при мягком окислении дают альдегиды; этанол — этаналь."}, {"q": "Для алкенов характерна реакция...", "options": ["замещения по радикальному механизму", "присоединения", "нейтрализации", "поликонденсации солей"], "answer": 1, "points": 1, "explanation": "Двойная связь алкенов легко вступает в реакции присоединения."}, {"q": "Какая пара веществ является гомологами?", "options": ["CH4 и C2H6", "C2H6 и C2H4", "CH3OH и HCOOH", "C6H6 и C6H12O6"], "answer": 0, "points": 1, "explanation": "Метан и этан отличаются на группу CH2 и относятся к алканам."}, {"q": "Фенол отличается от этанола тем, что...", "options": ["не содержит кислород", "имеет гидроксильную группу при бензольном кольце", "является углеводородом", "не реагирует с натрием"], "answer": 1, "points": 2, "explanation": "У фенола группа –OH связана непосредственно с ароматическим кольцом."}, {"q": "При полимеризации этена образуется...", "options": ["полиэтилен", "полипропилен", "поливинилхлорид", "крахмал"], "answer": 0, "points": 1, "explanation": "Мономер этен CH2=CH2 образует полимер полиэтилен."}]}, {"id": "chem_ege_ion", "title": "ЕГЭ химия: растворы, ионы, pH", "subject": "chemistry", "subjectName": "Химия", "exam": "ЕГЭ", "level": "advanced", "time": 17, "tags": ["электролиты", "pH", "гидролиз"], "description": "Электролитическая диссоциация, гидролиз солей, pH и сокращённые ионные уравнения.", "questions": [{"q": "Сильным электролитом является...", "options": ["CH3COOH", "H2CO3", "NaOH", "H2O"], "answer": 2, "points": 1, "explanation": "NaOH — сильное основание, почти полностью диссоциирует в воде."}, {"q": "pH раствора с избытком H+ будет...", "options": ["меньше 7", "равен 7", "больше 7", "всегда равен 14"], "answer": 0, "points": 1, "explanation": "Кислая среда имеет pH < 7."}, {"q": "Сокращённое ионное уравнение реакции HCl и NaOH: ", "options": ["Na+ + Cl- → NaCl", "H+ + OH- → H2O", "H2 + O2 → H2O", "NaOH → Na+ + OH-"], "answer": 1, "points": 2, "explanation": "Ионы Na+ и Cl- являются ионами-наблюдателями, сущность реакции — образование воды."}, {"q": "Раствор NH4Cl имеет среду...", "options": ["кислую", "щелочную", "нейтральную", "металлическую"], "answer": 0, "points": 2, "explanation": "NH4+ гидролизуется по катиону, образуя кислую среду."}, {"q": "Какой ион даёт белый осадок с ионом Ba2+?", "options": ["NO3-", "SO4^2-", "Na+", "ClO4-"], "answer": 1, "points": 2, "explanation": "Ba2+ + SO4^2- → BaSO4↓, белый малорастворимый осадок."}, {"q": "При разбавлении кислоты водой pH обычно...", "options": ["уменьшается", "увеличивается, приближаясь к 7", "становится равным 14", "не может измениться"], "answer": 1, "points": 1, "explanation": "Концентрация H+ уменьшается, поэтому pH растёт, но для кислоты остаётся ниже 7."}, {"q": "Какой раствор окрашивает фенолфталеин в малиновый цвет?", "options": ["HCl", "NaCl", "NaOH", "CO2 в воде"], "answer": 2, "points": 1, "explanation": "Фенолфталеин малиновый в щелочной среде."}, {"q": "Гидролизу по аниону подвергается соль...", "options": ["Na2CO3", "KCl", "NaNO3", "BaCl2"], "answer": 0, "points": 2, "explanation": "CO3^2- — анион слабой угольной кислоты, поэтому Na2CO3 гидролизуется по аниону."}]}, {"id": "chem_ege_redox", "title": "ЕГЭ химия: ОВР и электрохимия", "subject": "chemistry", "subjectName": "Химия", "exam": "ЕГЭ", "level": "advanced", "time": 18, "tags": ["ОВР", "степени окисления", "электролиз"], "description": "Степени окисления, окислители и восстановители, базовые идеи электролиза.", "questions": [{"q": "Степень окисления серы в H2SO4 равна...", "options": ["+4", "+6", "-2", "0"], "answer": 1, "points": 1, "explanation": "2·(+1) + x + 4·(-2)=0, значит x=+6."}, {"q": "Восстановитель — это частица, которая...", "options": ["принимает электроны", "отдаёт электроны", "не меняет заряд", "только растворяется"], "answer": 1, "points": 1, "explanation": "Восстановитель отдаёт электроны и сам окисляется."}, {"q": "В реакции Zn + CuSO4 → ZnSO4 + Cu цинк...", "options": ["восстанавливается", "окисляется", "не меняет степень окисления", "является катализатором"], "answer": 1, "points": 2, "explanation": "Zn0 переходит в Zn2+, то есть отдаёт электроны и окисляется."}, {"q": "Степень окисления кислорода обычно равна...", "options": ["+1", "0", "-2", "+7"], "answer": 2, "points": 1, "explanation": "В большинстве соединений кислород имеет степень окисления -2; исключения изучаются отдельно."}, {"q": "На катоде при электролизе происходит...", "options": ["окисление", "восстановление", "испарение", "нейтрализация"], "answer": 1, "points": 1, "explanation": "Катод — электрод, на котором идёт восстановление."}, {"q": "Какая частица является окислителем в реакции Cl2 + 2KI → 2KCl + I2?", "options": ["Cl2", "I-", "K+", "I2"], "answer": 0, "points": 2, "explanation": "Cl2 принимает электроны и превращается в Cl-, значит является окислителем."}, {"q": "Суммарный заряд всех атомов в молекуле нейтрального вещества...", "options": ["равен 0", "равен +1", "равен -1", "равен числу атомов"], "answer": 0, "points": 1, "explanation": "Для нейтральной молекулы сумма степеней окисления равна нулю."}, {"q": "Если Fe2+ превращается в Fe3+, частица...", "options": ["принимает 1 электрон", "отдаёт 1 электрон", "принимает 3 электрона", "не участвует в ОВР"], "answer": 1, "points": 2, "explanation": "Fe2+ → Fe3+ + e-, значит происходит отдача одного электрона."}]}, {"id": "bio_oge_cell", "title": "ОГЭ биология: клетка и ткани", "subject": "biology", "subjectName": "Биология", "exam": "ОГЭ", "level": "base", "time": 10, "tags": ["клетка", "органоиды", "ткани"], "description": "Клеточные структуры, функции органоидов и базовые ткани организма.", "questions": [{"q": "Какой органоид отвечает за синтез белка?", "options": ["Рибосома", "Лизосома", "Хлоропласт", "Вакуоль"], "answer": 0, "points": 1, "explanation": "Рибосомы — место синтеза белка."}, {"q": "В растительной клетке, но не в животной, обычно есть...", "options": ["ядро", "митохондрии", "клеточная стенка из целлюлозы", "цитоплазма"], "answer": 2, "points": 1, "explanation": "У растений есть клеточная стенка из целлюлозы, у животных её нет."}, {"q": "Митохондрии связаны прежде всего с...", "options": ["фотосинтезом", "клеточным дыханием и синтезом АТФ", "хранением наследственной информации", "движением крови"], "answer": 1, "points": 1, "explanation": "Митохондрии обеспечивают клетку энергией через клеточное дыхание."}, {"q": "Наследственная информация в эукариотической клетке в основном хранится в...", "options": ["ядре", "рибосомах", "клеточной стенке", "вакуоли"], "answer": 0, "points": 1, "explanation": "ДНК эукариот находится главным образом в ядре."}, {"q": "Эпителиальная ткань выполняет функцию...", "options": ["проведения нервных импульсов", "покровную и защитную", "сокращения", "переноса кислорода только"], "answer": 1, "points": 1, "explanation": "Эпителий покрывает поверхности и выстилает полости, защищая организм."}, {"q": "К соединительной ткани относится...", "options": ["кровь", "эпидермис", "нейрон", "гладкая мышца"], "answer": 0, "points": 2, "explanation": "Кровь — жидкая соединительная ткань."}, {"q": "Хлоропласты участвуют в...", "options": ["фотосинтезе", "брожении", "синтезе антител", "свёртывании крови"], "answer": 0, "points": 1, "explanation": "В хлоропластах растений происходит фотосинтез."}, {"q": "Клеточная мембрана нужна для...", "options": ["избирательного обмена веществ с внешней средой", "разрушения всех белков", "создания костной ткани", "копирования учебника"], "answer": 0, "points": 1, "explanation": "Мембрана ограничивает клетку и регулирует перенос веществ."}]}, {"id": "bio_oge_human", "title": "ОГЭ биология: человек и здоровье", "subject": "biology", "subjectName": "Биология", "exam": "ОГЭ", "level": "medium", "time": 12, "tags": ["человек", "органы", "здоровье"], "description": "Органы и системы человека: дыхание, кровь, нервная система, пищеварение.", "questions": [{"q": "Газообмен в лёгких происходит главным образом в...", "options": ["трахее", "бронхах", "альвеолах", "гортани"], "answer": 2, "points": 1, "explanation": "Альвеолы имеют большую поверхность и тонкие стенки для газообмена."}, {"q": "Какие клетки крови переносят кислород?", "options": ["эритроциты", "лейкоциты", "тромбоциты", "нейроны"], "answer": 0, "points": 1, "explanation": "Эритроциты содержат гемоглобин, связывающий кислород."}, {"q": "Фермент слюны амилаза начинает расщеплять...", "options": ["белки", "жиры", "крахмал", "целлюлозу в организме человека"], "answer": 2, "points": 2, "explanation": "Амилаза расщепляет крахмал до более простых углеводов."}, {"q": "К центральной нервной системе относятся...", "options": ["головной и спинной мозг", "нервы конечностей", "рецепторы кожи", "мышцы"], "answer": 0, "points": 1, "explanation": "ЦНС включает головной и спинной мозг."}, {"q": "Какая часть скелета защищает головной мозг?", "options": ["грудная клетка", "череп", "таз", "позвоночник"], "answer": 1, "points": 1, "explanation": "Череп защищает головной мозг."}, {"q": "Инсулин вырабатывается...", "options": ["поджелудочной железой", "лёгкими", "селезёнкой", "красным костным мозгом"], "answer": 0, "points": 2, "explanation": "Поджелудочная железа выделяет гормон инсулин, регулирующий уровень глюкозы."}, {"q": "Основная функция тромбоцитов —", "options": ["перенос кислорода", "иммунная защита", "свёртывание крови", "проведение импульсов"], "answer": 2, "points": 1, "explanation": "Тромбоциты участвуют в образовании кровяного сгустка."}, {"q": "В желудке начинается переваривание главным образом...", "options": ["белков", "минеральных солей", "кислорода", "нуклеиновых кислот только"], "answer": 0, "points": 1, "explanation": "В желудке фермент пепсин начинает расщеплять белки."}]}, {"id": "bio_oge_ecology", "title": "ОГЭ биология: экология и эволюция", "subject": "biology", "subjectName": "Биология", "exam": "ОГЭ", "level": "medium", "time": 12, "tags": ["экология", "цепи питания", "эволюция"], "description": "Экосистемы, пищевые цепи, приспособления и естественный отбор.", "questions": [{"q": "Производителями в экосистеме обычно являются...", "options": ["растения и цианобактерии", "хищные млекопитающие", "грибы-сапротрофы", "паразиты"], "answer": 0, "points": 1, "explanation": "Производители создают органические вещества из неорганических, чаще всего с помощью фотосинтеза."}, {"q": "Правильная пищевая цепь: ", "options": ["ястреб → зерно → мышь", "зерно → мышь → ястреб", "мышь → зерно → ястреб", "ястреб → мышь → зерно"], "answer": 1, "points": 1, "explanation": "Энергия идёт от растения к растительноядному животному и затем к хищнику."}, {"q": "Естественный отбор — это...", "options": ["случайная замена всех генов", "выживание и размножение более приспособленных особей", "обязательное вымирание всех видов", "создание организмов человеком"], "answer": 1, "points": 2, "explanation": "Естественный отбор повышает долю признаков, полезных в данной среде."}, {"q": "Редуценты в экосистеме...", "options": ["разлагают органические остатки", "создают кислород только ночью", "охотятся на всех консументов", "не участвуют в круговороте веществ"], "answer": 0, "points": 1, "explanation": "Бактерии и грибы разлагают остатки, возвращая вещества в круговорот."}, {"q": "К абиотическим факторам относится...", "options": ["температура", "конкуренция", "паразитизм", "хищничество"], "answer": 0, "points": 1, "explanation": "Абиотические факторы — неживые условия среды: температура, свет, влажность и т. д."}, {"q": "Мимикрия — это...", "options": ["сходство одного организма с другим или объектом среды", "увеличение числа хромосом вдвое", "образование спор", "переваривание пищи"], "answer": 0, "points": 2, "explanation": "Мимикрия помогает защите или добыче пищи за счёт сходства."}, {"q": "Биоценоз — это...", "options": ["совокупность живых организмов на участке среды", "только вода и воздух", "один вид животных", "набор химических элементов"], "answer": 0, "points": 1, "explanation": "Биоценоз включает популяции разных видов, обитающие совместно."}, {"q": "Главный источник энергии для большинства экосистем Земли —", "options": ["Солнце", "Луна", "глубинные руды", "электроприборы"], "answer": 0, "points": 1, "explanation": "Солнечная энергия запускает фотосинтез и большинство пищевых цепей."}]}, {"id": "bio_ege_genetics", "title": "ЕГЭ биология: генетика", "subject": "biology", "subjectName": "Биология", "exam": "ЕГЭ", "level": "advanced", "time": 18, "tags": ["генетика", "ДНК", "наследование"], "description": "Законы Менделя, генотипы, ДНК, наследование признаков и вероятности.", "questions": [{"q": "Генотип Aa является...", "options": ["гомозиготным доминантным", "гомозиготным рецессивным", "гетерозиготным", "полиплоидным"], "answer": 2, "points": 1, "explanation": "Aa содержит две разные аллели одного гена, значит это гетерозигота."}, {"q": "При скрещивании Aa × Aa доля особей с генотипом aa составляет...", "options": ["0%", "25%", "50%", "75%"], "answer": 1, "points": 2, "explanation": "Классическое расщепление по генотипу: 1AA : 2Aa : 1aa, значит aa — 25%."}, {"q": "Комплементарная цепь к участку ДНК А-Т-Г-Ц будет...", "options": ["Т-А-Ц-Г", "А-Т-Г-Ц", "Г-Ц-А-Т", "Ц-Г-Т-А"], "answer": 0, "points": 1, "explanation": "В ДНК A соединяется с T, G — с C."}, {"q": "Мономерами нуклеиновых кислот являются...", "options": ["аминокислоты", "нуклеотиды", "моносахариды", "жирные кислоты"], "answer": 1, "points": 1, "explanation": "ДНК и РНК состоят из нуклеотидов."}, {"q": "Транскрипция — это синтез...", "options": ["белка по иРНК", "иРНК по матрице ДНК", "ДНК по белку", "липидов в рибосоме"], "answer": 1, "points": 2, "explanation": "При транскрипции информация с ДНК переписывается в РНК."}, {"q": "Кодон — это участок иРНК из...", "options": ["1 нуклеотида", "2 нуклеотидов", "3 нуклеотидов", "10 нуклеотидов"], "answer": 2, "points": 1, "explanation": "Один кодон состоит из трёх нуклеотидов и кодирует аминокислоту или стоп-сигнал."}, {"q": "Если признак сцеплен с X-хромосомой, он...", "options": ["никогда не встречается у мужчин", "может проявляться по-разному у полов", "не наследуется", "всегда доминантный"], "answer": 1, "points": 2, "explanation": "У мужчин одна X-хромосома, поэтому X-сцепленные признаки часто проявляются иначе, чем у женщин."}, {"q": "Модификационная изменчивость обычно...", "options": ["связана с изменением генотипа", "не наследуется как изменение ДНК", "всегда вредна", "возникает только у бактерий"], "answer": 1, "points": 1, "explanation": "Модификационные изменения вызваны средой и не меняют последовательность ДНК."}]}, {"id": "bio_ege_metabolism", "title": "ЕГЭ биология: обмен веществ", "subject": "biology", "subjectName": "Биология", "exam": "ЕГЭ", "level": "advanced", "time": 17, "tags": ["фотосинтез", "дыхание", "АТФ"], "description": "Фотосинтез, клеточное дыхание, ферменты, энергетический обмен и пластический обмен.", "questions": [{"q": "АТФ в клетке выполняет роль...", "options": ["универсального переносчика энергии", "главного строительного белка", "пигмента фотосинтеза", "фермента желудка"], "answer": 0, "points": 1, "explanation": "АТФ запасает и переносит энергию в клеточных процессах."}, {"q": "Кислород, выделяемый при фотосинтезе, образуется при...", "options": ["расщеплении воды", "разложении CO2", "синтезе глюкозы из белка", "брожении"], "answer": 0, "points": 2, "explanation": "В световой фазе происходит фотолиз воды, и выделяется O2."}, {"q": "Темновая фаза фотосинтеза связана прежде всего с...", "options": ["фиксацией CO2 и синтезом углеводов", "расщеплением кислорода", "образованием хлорофилла только", "перевариванием белков"], "answer": 0, "points": 2, "explanation": "В цикле Кальвина CO2 используется для синтеза органических веществ."}, {"q": "Гликолиз происходит в...", "options": ["цитоплазме", "ядре", "лизосоме", "клеточной стенке"], "answer": 0, "points": 1, "explanation": "Гликолиз — этап энергетического обмена в цитоплазме."}, {"q": "Ферменты по химической природе чаще всего являются...", "options": ["белками", "минеральными солями", "водой", "нуклеотидами без белков"], "answer": 0, "points": 1, "explanation": "Большинство ферментов — белки, хотя существуют и каталитические РНК."}, {"q": "Анаэробный процесс идёт...", "options": ["без участия кислорода", "только при избытке кислорода", "только в хлоропластах", "только у растений"], "answer": 0, "points": 1, "explanation": "Анаэробные процессы протекают без использования кислорода."}, {"q": "Пластический обмен включает...", "options": ["синтез сложных веществ из простых", "только распад глюкозы", "только выделение CO2", "разрушение всех органоидов"], "answer": 0, "points": 1, "explanation": "Пластический обмен — реакции биосинтеза, требующие энергии."}, {"q": "При полном аэробном окислении глюкозы конечные продукты —", "options": ["CO2 и H2O", "этанол и CO2", "молочная кислота", "крахмал и кислород"], "answer": 0, "points": 2, "explanation": "При аэробном дыхании глюкоза окисляется до углекислого газа и воды."}]}, {"id": "bio_ege_evolution", "title": "ЕГЭ биология: эволюция и систематика", "subject": "biology", "subjectName": "Биология", "exam": "ЕГЭ", "level": "advanced", "time": 16, "tags": ["эволюция", "вид", "систематика"], "description": "Критерии вида, доказательства эволюции, направления эволюции и систематические группы.", "questions": [{"q": "Основная единица систематики —", "options": ["вид", "биосфера", "орган", "молекула"], "answer": 0, "points": 1, "explanation": "Вид — основная единица биологической систематики."}, {"q": "Гомологичные органы — это органы, которые...", "options": ["имеют общее происхождение, но могут выполнять разные функции", "всегда выполняют одну функцию, но имеют разное происхождение", "есть только у растений", "никогда не меняются"], "answer": 0, "points": 2, "explanation": "Гомология указывает на общее происхождение структур."}, {"q": "Аналогичные органы примером могут быть...", "options": ["крыло птицы и крыло бабочки", "рука человека и крыло летучей мыши", "передняя лапа кита и рука человека", "листья клёна и листья берёзы"], "answer": 0, "points": 2, "explanation": "Крылья птицы и насекомого выполняют сходную функцию, но имеют разное происхождение."}, {"q": "Ароморфоз — это...", "options": ["крупное эволюционное изменение, повышающее уровень организации", "узкая приспособленность без повышения уровня организации", "исчезновение признака в онтогенезе", "искусственный отбор"], "answer": 0, "points": 2, "explanation": "Ароморфоз расширяет возможности организма и повышает уровень организации."}, {"q": "Биологический прогресс характеризуется...", "options": ["ростом численности и расширением ареала", "полным исчезновением вида", "уменьшением приспособленности", "невозможностью размножения"], "answer": 0, "points": 1, "explanation": "Прогресс связан с успехом группы: численность, ареал, разнообразие."}, {"q": "К палеонтологическим доказательствам эволюции относятся...", "options": ["ископаемые остатки", "рефлексы", "пищеварительные ферменты", "температура тела"], "answer": 0, "points": 1, "explanation": "Ископаемые формы показывают историю жизни на Земле."}, {"q": "Географический критерий вида описывает...", "options": ["ареал обитания", "число хромосом только", "строение белка", "форму клеток крови"], "answer": 0, "points": 1, "explanation": "Географический критерий связан с областью распространения вида."}, {"q": "Искусственный отбор проводит...", "options": ["человек", "только ветер", "естественная среда без участия человека", "случайная молния"], "answer": 0, "points": 1, "explanation": "Искусственный отбор — отбор человеком нужных признаков у организмов."}]}, {"id": "mix_fast_final", "title": "Финальный микс: химия + биология", "subject": "mixed", "subjectName": "Микс", "exam": "ОГЭ/ЕГЭ", "level": "medium", "time": 15, "tags": ["повторение", "быстрый зачёт", "микс"], "description": "Смешанный тест для проверки общей готовности: немного химии, немного биологии, много концентрации.", "questions": [{"q": "Как называется реакция кислоты с основанием?", "options": ["нейтрализация", "полимеризация", "фотосинтез", "транскрипция"], "answer": 0, "points": 1, "explanation": "Кислота + основание → соль + вода; это нейтрализация."}, {"q": "Где в клетке происходит синтез белка?", "options": ["на рибосомах", "в клеточной стенке", "в вакуоли", "в межклеточном веществе"], "answer": 0, "points": 1, "explanation": "Рибосомы собирают белковую цепь по матрице иРНК."}, {"q": "Какой элемент входит в состав гемоглобина и связывает кислород?", "options": ["Fe", "Na", "Cl", "Ca"], "answer": 0, "points": 2, "explanation": "В гемоглобине есть железо, с которым связано переносимое кислородом состояние."}, {"q": "В растворе щёлочи фенолфталеин становится...", "options": ["малиновым", "синим", "бесцветным навсегда", "чёрным"], "answer": 0, "points": 1, "explanation": "Фенолфталеин малиновый в щелочной среде."}, {"q": "Что является мономером белка?", "options": ["аминокислота", "нуклеотид", "глюкоза", "жирная кислота"], "answer": 0, "points": 1, "explanation": "Белки состоят из аминокислотных остатков."}, {"q": "Формула углекислого газа —", "options": ["CO2", "CO", "CaCO3", "CH4"], "answer": 0, "points": 1, "explanation": "Углекислый газ — CO2."}, {"q": "Какая структура обеспечивает фотосинтез у растений?", "options": ["хлоропласт", "рибосома", "лизосома", "центриоль"], "answer": 0, "points": 1, "explanation": "Хлоропласты содержат пигменты и ферменты фотосинтеза."}, {"q": "Какой тип связи чаще всего образуется между металлом и неметаллом?", "options": ["ионная", "металлическая", "водородная только", "пептидная"], "answer": 0, "points": 2, "explanation": "Металл отдаёт электрон, неметалл принимает; возникает ионная связь."}]}];
+    const QUESTION_COUNT = 104;
+    
+    const $ = (id) => document.getElementById(id);
+    const els = {
+      testsGrid: $('testsGrid'), searchInput: $('searchInput'), subjectFilter: $('subjectFilter'), examFilter: $('examFilter'), levelFilter: $('levelFilter'),
+      catalogCount: $('catalogCount'), quizArea: $('quizArea'), questionPanel: $('questionPanel'), resultsPanel: $('resultsPanel'),
+      sideTitle: $('sideTitle'), sideSubject: $('sideSubject'), sideExam: $('sideExam'), sideTime: $('sideTime'), sidePoints: $('sidePoints'), dots: $('dots'),
+      quizTitle: $('quizTitle'), qCounter: $('qCounter'), questionProgress: $('questionProgress'), questionText: $('questionText'), options: $('options'), explanation: $('explanation'),
+      prevBtn: $('prevBtn'), nextBtn: $('nextBtn'), backToCatalogBtn: $('backToCatalogBtn'), retryBtn: $('retryBtn'), catalogBtn2: $('catalogBtn2'), copyResultBtn: $('copyResultBtn'),
+      scoreCircle: $('scoreCircle'), scorePercent: $('scorePercent'), resultTitle: $('resultTitle'), resultText: $('resultText'), resultChips: $('resultChips'), review: $('review'),
+      totalXp: $('totalXp'), bestScore: $('bestScore'), doneCount: $('doneCount'), xpBar: $('xpBar'), rankName: $('rankName'), rankHint: $('rankHint'),
+      progressRank: $('progressRank'), progressSummary: $('progressSummary'), progressBar2: $('progressBar2'), achievements: $('achievements'),
+      randomTestBtn: $('randomTestBtn'), resetProgressBtn: $('resetProgressBtn'), confetti: $('confetti'),
+      elementOptions: $('elementOptions'), elementPrompt: $('elementPrompt'), elementHint: $('elementHint'), elementFeedback: $('elementFeedback'),
+      elementTaskLabel: $('elementTaskLabel'), nextElementBtn: $('nextElementBtn'), elementSeriesBtn: $('elementSeriesBtn'), resetElementStatsBtn: $('resetElementStatsBtn'),
+      elCorrect: $('elCorrect'), elTotal: $('elTotal'), elAccuracy: $('elAccuracy'), elStreak: $('elStreak'), periodicCount: $('periodicCount')
+    };
+
+    const RANKS = [
+      { name: 'Новичпок', min: 0, hint: 'Начни с первого теста.' },
+      { name: 'Мафимози', min: 80, hint: 'Уже есть база. Продолжай.' },
+      { name: 'Питер', min: 180, hint: 'Хороший темп подготовки.' },
+      { name: 'Босс кокаина', min: 360, hint: 'Ты стабильно набираешь баллы.' },
+      { name: 'Королева', min: 620, hint: 'Серьёзный уровень. Держи планку.' }
+    ];
+    const ACHIEVEMENTS = [
+      { id:'first', icon:'🚀', title:'Первый запуск', text:'Пройти любой тест', check:s=>s.completed.length>=1 },
+      { id:'five', icon:'🔥', title:'Серия из 5', text:'Завершить 5 тестов', check:s=>s.completed.length>=5 },
+      { id:'perfect', icon:'💎', title:'Без ошибок', text:'Получить 100% в любом тесте', check:s=>Object.values(s.best).some(r=>r.percent===100) },
+      { id:'chem', icon:'⚗️', title:'Мефедрон на связи', text:'Пройти 3 теста по химии', check:s=>countBySubject(s,'chemistry')>=3 },
+      { id:'bio', icon:'🧬', title:'Отчаянная домохозяйка', text:'Пройти 3 теста по биологии', check:s=>countBySubject(s,'biology')>=3 },
+      { id:'xp300', icon:'🏆', title:'300 XP', text:'Набрать 300 XP', check:s=>s.xp>=300 },
+      { id:'elements20', icon:'🧩', title:'Решить 1488 задач по элементам', text:'Пасхалко', check:s=>(s.elementStats?.attempts || 0)>=1488 }
+    ];
+    const state = { activeQuiz:null, index:0, answers:[], checked:[] };
+
+    function loadProgress() {
+      const fallback = { xp:0, completed:[], best:{}, elementStats:{ attempts:0, correct:0, streak:0, bestStreak:0 } };
+      try {
+        const saved = JSON.parse(localStorage.getItem('vorvixProgress')) || {};
+        return {...fallback, ...saved, elementStats:{...fallback.elementStats, ...(saved.elementStats || {})}};
+      }
+      catch { return fallback; }
+    }
+    function saveProgress(progress) { localStorage.setItem('vorvixProgress', JSON.stringify(progress)); }
+    function countBySubject(progress, subject) {
+      return progress.completed.filter(item => {
+        const quiz = QUIZZES.find(q => q.id === item.id);
+        return quiz && quiz.subject === subject;
+      }).length;
+    }
+    function getRank(xp) {
+      return RANKS.reduce((best, rank) => xp >= rank.min ? rank : best, RANKS[0]);
+    }
+    function nextRank(xp) { return RANKS.find(rank => rank.min > xp) || RANKS[RANKS.length - 1]; }
+    function levelLabel(level) { return ({base:'База', medium:'Средний', advanced:'Сложный'})[level] || level; }
+    function subjectIcon(subject) { return subject === 'chemistry' ? '⚗️' : subject === 'biology' ? '🧬' : '⚡'; }
+    function gradeByPercent(percent) {
+      if (percent >= 85) return 5;
+      if (percent >= 70) return 4;
+      if (percent >= 50) return 3;
+      return 2;
+    }
+    function resultPhrase(percent) {
+      if (percent === 100) return 'Идеально. Ни одной ошибки — это уровень уверенного зачёта.';
+      if (percent >= 85) return 'Очень сильно. Осталось добить редкие ошибки и скорость.';
+      if (percent >= 70) return 'Хороший результат. Повтори вопросы, где потерял баллы.';
+      if (percent >= 50) return 'База есть, но тема требует закрепления. Разбор ниже поможет.';
+      return 'Пока тяжеловато, но это нормально: начни с объяснений и пройди тест ещё раз.';
+    }
+    function maxPoints(quiz) { return quiz.questions.reduce((sum, q) => sum + q.points, 0); }
+    function escapeHTML(str) {
+      return String(str).replace(/[&<>'"]/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'})[ch]);
+    }
+
+    function renderCatalog() {
+      const query = els.searchInput.value.trim().toLowerCase();
+      const subject = els.subjectFilter.value;
+      const exam = els.examFilter.value;
+      const level = els.levelFilter.value;
+      const progress = loadProgress();
+      const filtered = QUIZZES.filter(quiz => {
+        const hay = [quiz.title, quiz.description, quiz.subjectName, quiz.exam, quiz.level, ...quiz.tags].join(' ').toLowerCase();
+        return (!query || hay.includes(query)) &&
+          (subject === 'all' || quiz.subject === subject) &&
+          (exam === 'all' || quiz.exam === exam) &&
+          (level === 'all' || quiz.level === level);
+      });
+      els.catalogCount.textContent = `${filtered.length} из ${QUIZZES.length} тестов`;
+      els.testsGrid.innerHTML = filtered.map(quiz => {
+        const best = progress.best[quiz.id];
+        const bestText = best ? `Лучший результат: ${best.percent}%, оценка ${best.grade}` : 'Ещё не проходил';
+        return `<article class="panel test-card">
+          <div class="test-top">
+            <div class="chip-row">
+              <span class="chip ${quiz.subject}">${subjectIcon(quiz.subject)} ${escapeHTML(quiz.subjectName)}</span>
+              <span class="chip">${escapeHTML(quiz.exam)}</span>
+              <span class="chip">${levelLabel(quiz.level)}</span>
+            </div>
+          </div>
+          <div>
+            <h3>${escapeHTML(quiz.title)}</h3>
+            <p>${escapeHTML(quiz.description)}</p>
+          </div>
+          <div class="test-meta">
+            <span>⏱ ${quiz.time} мин</span>
+            <span>❔ ${quiz.questions.length} вопросов</span>
+            <span>⭐ ${maxPoints(quiz)} баллов</span>
+          </div>
+          <div class="tag-list">${quiz.tags.map(t => `<span class="tag">#${escapeHTML(t)}</span>`).join('')}</div>
+          <div class="progress-note">${bestText}</div>
+          <div class="card-actions">
+            <button class="btn primary small" data-start="${quiz.id}">Начать</button>
+            <button class="btn small" data-preview="${quiz.id}">Что внутри?</button>
+          </div>
+        </article>`;
+      }).join('') || `<div class="notice" style="grid-column:1/-1;">Ничего не найдено. Попробуй убрать фильтры или написать другой запрос.</div>`;
+    }
+
+    function startQuiz(id) {
+      const quiz = QUIZZES.find(q => q.id === id);
+      if (!quiz) return;
+      state.activeQuiz = quiz;
+      state.index = 0;
+      state.answers = Array(quiz.questions.length).fill(null);
+      state.checked = Array(quiz.questions.length).fill(false);
+      els.quizArea.classList.add('active');
+      els.resultsPanel.classList.remove('active');
+      els.questionPanel.classList.remove('hidden');
+      els.sideTitle.textContent = quiz.title;
+      els.sideSubject.textContent = quiz.subjectName;
+      els.sideExam.textContent = quiz.exam;
+      els.sideTime.textContent = `${quiz.time} мин`;
+      els.sidePoints.textContent = maxPoints(quiz);
+      renderQuestion();
+      location.hash = 'quizArea';
+    }
+
+    function renderDots() {
+      els.dots.innerHTML = state.activeQuiz.questions.map((q, i) => {
+        let cls = 'dot';
+        if (state.checked[i]) cls += state.answers[i] === q.answer ? ' good' : ' bad';
+        else if (state.answers[i] !== null) cls += ' done';
+        return `<span class="${cls}" title="Вопрос ${i+1}"></span>`;
+      }).join('');
+    }
+
+    function renderQuestion() {
+      const quiz = state.activeQuiz;
+      const q = quiz.questions[state.index];
+      els.quizTitle.textContent = quiz.title;
+      els.qCounter.textContent = `${state.index + 1} / ${quiz.questions.length}`;
+      els.questionProgress.style.width = `${((state.index + 1) / quiz.questions.length) * 100}%`;
+      els.questionText.textContent = q.q;
+      els.options.innerHTML = q.options.map((option, i) => {
+        let cls = 'option';
+        if (state.answers[state.index] === i) cls += ' selected';
+        if (state.checked[state.index]) {
+          if (i === q.answer) cls += ' correct';
+          if (state.answers[state.index] === i && i !== q.answer) cls += ' wrong';
+        }
+        return `<button class="${cls}" data-option="${i}"><span class="letter">${'ABCD'[i]}</span><span>${escapeHTML(option)}</span></button>`;
+      }).join('');
+      els.explanation.textContent = state.checked[state.index] ? q.explanation : '';
+      els.explanation.classList.toggle('show', state.checked[state.index]);
+      els.prevBtn.disabled = state.index === 0;
+      els.nextBtn.textContent = state.checked[state.index]
+        ? (state.index === quiz.questions.length - 1 ? 'Завершить' : 'Дальше')
+        : 'Проверить';
+      renderDots();
+    }
+
+    function chooseOption(i) {
+      if (state.checked[state.index]) return;
+      state.answers[state.index] = i;
+      renderQuestion();
+    }
+
+    function nextAction() {
+      const quiz = state.activeQuiz;
+      if (!quiz) return;
+      if (!state.checked[state.index]) {
+        if (state.answers[state.index] === null) {
+          els.explanation.textContent = 'Сначала выбери вариант ответа.';
+          els.explanation.classList.add('show');
+          return;
+        }
+        state.checked[state.index] = true;
+        renderQuestion();
+        return;
+      }
+      if (state.index < quiz.questions.length - 1) {
+        state.index += 1;
+        renderQuestion();
+      } else {
+        showResults();
+      }
+    }
+
+    function calcResult() {
+      const quiz = state.activeQuiz;
+      let score = 0;
+      quiz.questions.forEach((q, i) => { if (state.answers[i] === q.answer) score += q.points; });
+      const total = maxPoints(quiz);
+      const percent = Math.round((score / total) * 100);
+      const grade = gradeByPercent(percent);
+      const xp = Math.max(10, Math.round(score * (quiz.level === 'advanced' ? 10 : quiz.level === 'medium' ? 8 : 6) + percent / 2));
+      return { score, total, percent, grade, xp };
+    }
+
+    function showResults() {
+      const quiz = state.activeQuiz;
+      const result = calcResult();
+      els.questionPanel.classList.add('hidden');
+      els.resultsPanel.classList.add('active');
+      els.scorePercent.textContent = `${result.percent}%`;
+      els.scoreCircle.style.background = `conic-gradient(var(--accent2) ${result.percent * 3.6}deg, rgba(255,255,255,.12) 0deg)`;
+      els.resultTitle.textContent = `Оценка ${result.grade} • ${result.score}/${result.total} баллов`;
+      els.resultText.textContent = resultPhrase(result.percent);
+      els.resultChips.innerHTML = `
+        <span class="chip">+${result.xp} XP</span>
+        <span class="chip">${escapeHTML(quiz.subjectName)}</span>
+        <span class="chip">${escapeHTML(quiz.exam)}</span>
+        <span class="chip">${levelLabel(quiz.level)}</span>`;
+      els.review.innerHTML = quiz.questions.map((q, i) => {
+        const ok = state.answers[i] === q.answer;
+        const chosen = state.answers[i] === null ? 'нет ответа' : q.options[state.answers[i]];
+        return `<div class="review-item">
+          <b>${ok ? '✅' : '❌'} ${i+1}. ${escapeHTML(q.q)}</b>
+          <span class="muted">Твой ответ: ${escapeHTML(chosen)}. Правильно: ${escapeHTML(q.options[q.answer])}.</span>
+          <p>${escapeHTML(q.explanation)}</p>
+        </div>`;
+      }).join('');
+      updateStoredProgress(quiz, result);
+      renderCatalog();
+      renderProgress();
+      if (result.percent >= 85) launchConfetti();
+    }
+
+    function updateStoredProgress(quiz, result) {
+      const progress = loadProgress();
+      progress.xp += result.xp;
+      progress.completed.push({ id: quiz.id, percent: result.percent, grade: result.grade, at: new Date().toISOString() });
+      const prev = progress.best[quiz.id];
+      if (!prev || result.percent > prev.percent) progress.best[quiz.id] = { percent: result.percent, grade: result.grade, score: result.score, total: result.total };
+      saveProgress(progress);
+    }
+
+    function renderProgress() {
+      const progress = loadProgress();
+      const best = Object.values(progress.best).reduce((m, r) => Math.max(m, r.percent), 0);
+      const rank = getRank(progress.xp);
+      const next = nextRank(progress.xp);
+      const prevMin = rank.min;
+      const nextMin = next.min === prevMin ? prevMin + 1 : next.min;
+      const rankProgress = Math.min(100, Math.round(((progress.xp - prevMin) / (nextMin - prevMin)) * 100));
+      els.totalXp.textContent = progress.xp;
+      els.bestScore.textContent = `${best}%`;
+      els.doneCount.textContent = progress.completed.length;
+      els.rankName.textContent = `${rank.name} VorVix`;
+      els.rankHint.textContent = rank.hint;
+      els.xpBar.style.width = `${rankProgress}%`;
+      els.progressBar2.style.width = `${rankProgress}%`;
+      els.progressRank.textContent = rank.name;
+      els.progressSummary.textContent = progress.completed.length
+        ? `Пройдено тестов: ${progress.completed.length}. Лучший результат: ${best}%. До следующего ранга: ${Math.max(0, next.min - progress.xp)} XP.`
+        : 'Пока нет завершённых тестов.';
+      els.achievements.innerHTML = ACHIEVEMENTS.map(a => {
+        const unlocked = a.check(progress);
+        return `<div class="achievement ${unlocked ? '' : 'locked'}"><div class="badge">${a.icon}</div><div><b>${a.title}</b><div class="muted">${a.text} ${unlocked ? '— открыто' : '— закрыто'}</div></div></div>`;
+      }).join('');
+    }
+
+    function previewQuiz(id) {
+      const q = QUIZZES.find(item => item.id === id);
+      if (!q) return;
+      alert(`${q.title}
+
+${q.description}
+
+Темы: ${q.tags.join(', ')}
+Вопросов: ${q.questions.length}
+Максимум баллов: ${maxPoints(q)}`);
+    }
+
+    function launchConfetti() {
+      els.confetti.innerHTML = '';
+      const colors = ['#8a5cff', '#00e5ff', '#9dff8f', '#ffd166', '#ff5c9a'];
+      for (let i = 0; i < 70; i++) {
+        const piece = document.createElement('span');
+        piece.className = 'piece';
+        piece.style.left = Math.random() * 100 + 'vw';
+        piece.style.top = '-20px';
+        piece.style.background = colors[i % colors.length];
+        piece.style.animationDelay = (Math.random() * 300) + 'ms';
+        piece.style.transform = `rotate(${Math.random()*180}deg)`;
+        els.confetti.appendChild(piece);
+      }
+      setTimeout(() => els.confetti.innerHTML = '', 1600);
+    }
+
+
+
+    const ELEMENTS = [{"name": "Водород", "symbol": "H", "number": 1, "family": "неметалл", "fact": "Самый лёгкий элемент, входит в состав воды и большинства органических веществ."}, {"name": "Гелий", "symbol": "He", "number": 2, "family": "благородный газ", "fact": "Инертный газ, которым наполняют шары и используют в криогенной технике."}, {"name": "Литий", "symbol": "Li", "number": 3, "family": "щелочной металл", "fact": "Лёгкий металл, важен для аккумуляторов."}, {"name": "Бериллий", "symbol": "Be", "number": 4, "family": "щелочноземельный металл", "fact": "Прочный и лёгкий металл, в школе чаще встречается в таблице и формулах."}, {"name": "Бор", "symbol": "B", "number": 5, "family": "полуметалл", "fact": "Встречается в борной кислоте и боратах."}, {"name": "Углерод", "symbol": "C", "number": 6, "family": "неметалл", "fact": "Основа органической химии, входит в CO2, алмазы, графит и живые организмы."}, {"name": "Азот", "symbol": "N", "number": 7, "family": "неметалл", "fact": "Главный компонент воздуха, входит в белки и нуклеиновые кислоты."}, {"name": "Кислород", "symbol": "O", "number": 8, "family": "неметалл", "fact": "Нужен для дыхания и входит в состав оксидов."}, {"name": "Фтор", "symbol": "F", "number": 9, "family": "галоген", "fact": "Очень активный галоген, входит в состав фторидов."}, {"name": "Неон", "symbol": "Ne", "number": 10, "family": "благородный газ", "fact": "Инертный газ, известен яркими светящимися вывесками."}, {"name": "Натрий", "symbol": "Na", "number": 11, "family": "щелочной металл", "fact": "Активный металл; ионы Na+ есть в поваренной соли."}, {"name": "Магний", "symbol": "Mg", "number": 12, "family": "щелочноземельный металл", "fact": "Горит ярким белым пламенем, входит в хлорофилл."}, {"name": "Алюминий", "symbol": "Al", "number": 13, "family": "металл", "fact": "Лёгкий металл, устойчивый благодаря оксидной плёнке."}, {"name": "Кремний", "symbol": "Si", "number": 14, "family": "полуметалл", "fact": "Важен для стекла, песка, силикатов и электроники."}, {"name": "Фосфор", "symbol": "P", "number": 15, "family": "неметалл", "fact": "Входит в ДНК, АТФ и фосфаты."}, {"name": "Сера", "symbol": "S", "number": 16, "family": "неметалл", "fact": "Встречается в сульфидах, сульфатах и серной кислоте."}, {"name": "Хлор", "symbol": "Cl", "number": 17, "family": "галоген", "fact": "Галоген, входит в соляную кислоту и хлориды."}, {"name": "Аргон", "symbol": "Ar", "number": 18, "family": "благородный газ", "fact": "Инертный газ, содержится в воздухе."}, {"name": "Калий", "symbol": "K", "number": 19, "family": "щелочной металл", "fact": "Ионы K+ важны для работы клеток и нервной системы."}, {"name": "Кальций", "symbol": "Ca", "number": 20, "family": "щелочноземельный металл", "fact": "Входит в кости, зубы, известняк и карбонат кальция."}, {"name": "Скандий", "symbol": "Sc", "number": 21, "family": "переходный металл", "fact": "Редкий переходный металл, часто запоминается по символу Sc."}, {"name": "Титан", "symbol": "Ti", "number": 22, "family": "переходный металл", "fact": "Прочный и лёгкий металл, устойчив к коррозии."}, {"name": "Ванадий", "symbol": "V", "number": 23, "family": "переходный металл", "fact": "Используется в сплавах, имеет несколько степеней окисления."}, {"name": "Хром", "symbol": "Cr", "number": 24, "family": "переходный металл", "fact": "Связан с хромированием и яркими соединениями."}, {"name": "Марганец", "symbol": "Mn", "number": 25, "family": "переходный металл", "fact": "Часто встречается в заданиях по ОВР, например KMnO4."}, {"name": "Железо", "symbol": "Fe", "number": 26, "family": "переходный металл", "fact": "Входит в гемоглобин и является основой стали."}, {"name": "Кобальт", "symbol": "Co", "number": 27, "family": "переходный металл", "fact": "Входит в витамин B12 и некоторые сплавы."}, {"name": "Никель", "symbol": "Ni", "number": 28, "family": "переходный металл", "fact": "Используется в сплавах и покрытиях."}, {"name": "Медь", "symbol": "Cu", "number": 29, "family": "переходный металл", "fact": "Красноватый металл, хорошо проводит электричество."}, {"name": "Цинк", "symbol": "Zn", "number": 30, "family": "переходный металл", "fact": "Реагирует с кислотами с выделением водорода."}, {"name": "Бром", "symbol": "Br", "number": 35, "family": "галоген", "fact": "Единственный жидкий неметалл при обычных условиях."}, {"name": "Криптон", "symbol": "Kr", "number": 36, "family": "благородный газ", "fact": "Благородный газ, символ легко спутать с K, но это Kr."}, {"name": "Рубидий", "symbol": "Rb", "number": 37, "family": "щелочной металл", "fact": "Очень активный щелочной металл."}, {"name": "Стронций", "symbol": "Sr", "number": 38, "family": "щелочноземельный металл", "fact": "Его соединения могут давать красное окрашивание пламени."}, {"name": "Серебро", "symbol": "Ag", "number": 47, "family": "переходный металл", "fact": "Драгоценный металл, символ Ag происходит от argentum."}, {"name": "Кадмий", "symbol": "Cd", "number": 48, "family": "переходный металл", "fact": "Токсичный металл, встречается в некоторых аккумуляторах."}, {"name": "Олово", "symbol": "Sn", "number": 50, "family": "металл", "fact": "Символ Sn происходит от латинского stannum."}, {"name": "Иод", "symbol": "I", "number": 53, "family": "галоген", "fact": "Нужен для гормонов щитовидной железы; реагирует с крахмалом."}, {"name": "Барий", "symbol": "Ba", "number": 56, "family": "щелочноземельный металл", "fact": "Ион Ba2+ используют для обнаружения сульфат-ионов."}, {"name": "Вольфрам", "symbol": "W", "number": 74, "family": "переходный металл", "fact": "Очень тугоплавкий металл, символ W связан с wolfram."}, {"name": "Платина", "symbol": "Pt", "number": 78, "family": "переходный металл", "fact": "Драгоценный металл и катализатор."}, {"name": "Золото", "symbol": "Au", "number": 79, "family": "переходный металл", "fact": "Драгоценный металл, символ Au происходит от aurum."}, {"name": "Ртуть", "symbol": "Hg", "number": 80, "family": "переходный металл", "fact": "Жидкий металл; символ Hg связан с hydrargyrum."}, {"name": "Свинец", "symbol": "Pb", "number": 82, "family": "металл", "fact": "Тяжёлый металл, символ Pb происходит от plumbum."}, {"name": "Уран", "symbol": "U", "number": 92, "family": "актиноид", "fact": "Радиоактивный элемент, используется в ядерной энергетике."}];
+    const elementState = { current:null, mode:'name-symbol', locked:false, options:[], seriesMode:false, seriesLeft:0 };
+
+    function shuffleItems(items) {
+      const arr = [...items];
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+    function pickElementOptions(element, mode) {
+      const correct = mode === 'name-symbol' ? element.symbol : element.name;
+      const pool = ELEMENTS
+        .filter(item => item.symbol !== element.symbol)
+        .map(item => mode === 'name-symbol' ? item.symbol : item.name);
+      return shuffleItems([correct, ...shuffleItems(pool).slice(0, 2)]);
+    }
+    function renderElementCounter() {
+      if (els.periodicCount) els.periodicCount.textContent = `${ELEMENTS.length} элементов в тренировке`;
+    }
+    function renderElementStats() {
+      const progress = loadProgress();
+      const st = progress.elementStats || { attempts:0, correct:0, streak:0, bestStreak:0 };
+      const accuracy = st.attempts ? Math.round((st.correct / st.attempts) * 100) : 0;
+      els.elCorrect.textContent = st.correct;
+      els.elTotal.textContent = st.attempts;
+      els.elAccuracy.textContent = `${accuracy}%`;
+      els.elStreak.textContent = st.streak;
+    }
+    function newElementTask() {
+      if (!els.elementOptions) return;
+      const element = ELEMENTS[Math.floor(Math.random() * ELEMENTS.length)];
+      elementState.current = element;
+      elementState.locked = false;
+      elementState.options = pickElementOptions(element, elementState.mode);
+      const label = elementState.mode === 'name-symbol' ? 'Выбери химический символ' : 'Выбери название элемента';
+      els.elementTaskLabel.textContent = label;
+      els.elementPrompt.textContent = elementState.mode === 'name-symbol' ? element.name : element.symbol;
+      els.elementHint.textContent = elementState.mode === 'name-symbol'
+        ? 'Пример: для Кремния правильный символ — Si.'
+        : `Символ ${element.symbol} нужно сопоставить с названием элемента.`;
+      els.elementFeedback.className = 'ptable-feedback';
+      els.elementFeedback.textContent = 'Нажми на один из трёх вариантов выше.';
+      els.elementOptions.innerHTML = elementState.options.map(option => `<button class="element-choice" data-element-answer="${escapeHTML(option)}">${escapeHTML(option)}</button>`).join('');
+      renderElementStats();
+    }
+    function answerElementTask(value) {
+      if (!elementState.current || elementState.locked) return;
+      elementState.locked = true;
+      const correct = elementState.mode === 'name-symbol' ? elementState.current.symbol : elementState.current.name;
+      const ok = value === correct;
+      const progress = loadProgress();
+      progress.elementStats = progress.elementStats || { attempts:0, correct:0, streak:0, bestStreak:0 };
+      progress.elementStats.attempts += 1;
+      if (ok) {
+        progress.elementStats.correct += 1;
+        progress.elementStats.streak += 1;
+        progress.elementStats.bestStreak = Math.max(progress.elementStats.bestStreak || 0, progress.elementStats.streak);
+        progress.xp += 4 + Math.min(6, progress.elementStats.streak);
+      } else {
+        progress.elementStats.streak = 0;
+        progress.xp += 1;
+      }
+      saveProgress(progress);
+      [...els.elementOptions.querySelectorAll('[data-element-answer]')].forEach(btn => {
+        const btnValue = btn.dataset.elementAnswer;
+        btn.classList.add('locked');
+        if (btnValue === correct) btn.classList.add('correct');
+        if (btnValue === value && !ok) btn.classList.add('wrong');
+      });
+      els.elementFeedback.className = `ptable-feedback ${ok ? 'good' : 'bad'}`;
+      els.elementFeedback.innerHTML = ok
+        ? `✅ Верно: <b>${escapeHTML(elementState.current.name)} — ${escapeHTML(elementState.current.symbol)}</b>. ${escapeHTML(elementState.current.fact)}`
+        : `❌ Почти. Правильный ответ: <b>${escapeHTML(correct)}</b>. ${escapeHTML(elementState.current.name)} — элемент №${elementState.current.number}, ${escapeHTML(elementState.current.family)}. ${escapeHTML(elementState.current.fact)}`;
+      renderElementStats();
+      renderProgress();
+      if (ok && progress.elementStats.streak > 0 && progress.elementStats.streak % 10 === 0) launchConfetti();
+      if (elementState.seriesMode) {
+        elementState.seriesLeft -= 1;
+        els.elementSeriesBtn.textContent = elementState.seriesLeft > 0 ? `⚡ Осталось ${elementState.seriesLeft}` : '⚡ Серия из 10';
+        if (elementState.seriesLeft <= 0) elementState.seriesMode = false;
+      }
+    }
+
+    els.testsGrid.addEventListener('click', (e) => {
+      const start = e.target.closest('[data-start]');
+      const preview = e.target.closest('[data-preview]');
+      if (start) startQuiz(start.dataset.start);
+      if (preview) previewQuiz(preview.dataset.preview);
+    });
+    els.options.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-option]');
+      if (btn) chooseOption(Number(btn.dataset.option));
+    });
+    [els.searchInput, els.subjectFilter, els.examFilter, els.levelFilter].forEach(el => el.addEventListener('input', renderCatalog));
+    els.nextBtn.addEventListener('click', nextAction);
+    els.prevBtn.addEventListener('click', () => { if (state.index > 0) { state.index -= 1; renderQuestion(); } });
+    els.backToCatalogBtn.addEventListener('click', () => { location.hash = 'tests'; });
+    els.catalogBtn2.addEventListener('click', () => { els.quizArea.classList.remove('active'); location.hash = 'tests'; });
+    els.retryBtn.addEventListener('click', () => { if (state.activeQuiz) startQuiz(state.activeQuiz.id); });
+    els.randomTestBtn.addEventListener('click', () => { const quiz = QUIZZES[Math.floor(Math.random() * QUIZZES.length)]; startQuiz(quiz.id); });
+    els.resetProgressBtn.addEventListener('click', () => {
+      if (confirm('Точно сбросить весь прогресс VorVix в этом браузере?')) {
+        localStorage.removeItem('vorvixProgress');
+        renderCatalog(); renderProgress();
+      }
+    });
+    els.copyResultBtn.addEventListener('click', async () => {
+      const quiz = state.activeQuiz;
+      const result = calcResult();
+      const text = `VorVix: ${quiz.title} — ${result.percent}%, оценка ${result.grade}, ${result.score}/${result.total} баллов`;
+      try { await navigator.clipboard.writeText(text); els.copyResultBtn.textContent = '✅ Спизжено'; }
+      catch { els.copyResultBtn.textContent = 'Скопируй: ' + text; }
+      setTimeout(() => els.copyResultBtn.textContent = '📋 Скопировать результат', 1800);
+    });
+
+
+    if (els.elementOptions) {
+      els.elementOptions.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-element-answer]');
+        if (btn) answerElementTask(btn.dataset.elementAnswer);
+      });
+      els.elementOptions.addEventListener('pointerup', (e) => {
+        const btn = e.target.closest('[data-element-answer]');
+        if (btn && !elementState.locked) answerElementTask(btn.dataset.elementAnswer);
+      });
+    }
+    document.querySelectorAll('[data-mode]').forEach(btn => btn.addEventListener('click', () => {
+      elementState.mode = btn.dataset.mode;
+      document.querySelectorAll('[data-mode]').forEach(item => item.classList.toggle('active', item === btn));
+      newElementTask();
+    }));
+    els.nextElementBtn.addEventListener('click', newElementTask);
+    els.elementSeriesBtn.addEventListener('click', () => {
+      elementState.seriesMode = true;
+      elementState.seriesLeft = 10;
+      els.elementSeriesBtn.textContent = '⚡ Осталось 10';
+      newElementTask();
+      location.hash = 'periodic';
+    });
+    els.resetElementStatsBtn.addEventListener('click', () => {
+      if (confirm('Сбросить статистику по таблице Менделеева? XP за прошлые ответы останется.')) {
+        const progress = loadProgress();
+        progress.elementStats = { attempts:0, correct:0, streak:0, bestStreak:0 };
+        saveProgress(progress);
+        renderElementStats();
+        renderProgress();
+        newElementTask();
+      }
+    });
+
+    document.addEventListener('touchstart', () => {}, {passive:true});
+    renderElementCounter();
+    newElementTask();
+
+    renderCatalog();
+    renderProgress();
+  </script>
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js/v8c78df7c7c0f484497ecbca7046644da1771523124516" integrity="sha512-8DS7rgIrAmghBFwoOTujcf6D9rXvH8xm8JQ1Ja01h9QX8EzXldiszufYa4IFfKdLUKTTrnSFXLDkUEOTrZQ8Qg==" data-cf-beacon='{"version":"2024.11.0","token":"7939e04a4baf43c8b86a560f74aac60e","server_timing":{"name":{"cfCacheStatus":true,"cfEdge":true,"cfExtPri":true,"cfL4":true,"cfOrigin":true,"cfSpeedBrain":true},"location_startswith":null}}' crossorigin="anonymous"></script>
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js/v8c78df7c7c0f484497ecbca7046644da1771523124516" integrity="sha512-8DS7rgIrAmghBFwoOTujcf6D9rXvH8xm8JQ1Ja01h9QX8EzXldiszufYa4IFfKdLUKTTrnSFXLDkUEOTrZQ8Qg==" data-cf-beacon='{"version":"2024.11.0","token":"39e87a2afe7c46788f2fe28e3346cf27","r":1,"server_timing":{"name":{"cfCacheStatus":true,"cfEdge":true,"cfExtPri":true,"cfL4":true,"cfOrigin":true,"cfSpeedBrain":true},"location_startswith":null}}' crossorigin="anonymous"></script>
+</body>
+</html>
